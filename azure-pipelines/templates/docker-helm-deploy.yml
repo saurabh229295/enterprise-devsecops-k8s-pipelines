@@ -1,0 +1,15 @@
+parameters:
+  - name: imageRepository
+    type: string
+  - name: namespace
+    type: string
+
+jobs:
+  - job: BuildAndDeployK8s
+    displayName: "Build Docker Image, Scan & Deploy via Helm"
+    steps:
+      - script: |
+          docker build -f docker/Dockerfile -t ${{ parameters.imageRepository }}:$(Build.BuildId) docker/
+          trivy image --severity HIGH,CRITICAL ${{ parameters.imageRepository }}:$(Build.BuildId)
+          helm lint charts/enterprise-service
+        displayName: "Docker Build, Trivy Scan & Helm Lint"

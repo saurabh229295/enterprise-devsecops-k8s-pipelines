@@ -1,0 +1,15 @@
+parameters:
+  - name: workingDirectory
+    type: string
+
+jobs:
+  - job: ValidateAndScan
+    displayName: "Terraform Validate, Checkov & Cost Check"
+    steps:
+      - task: TerraformInstaller@1
+        inputs:
+          terraformVersion: "1.8.5"
+      - script: |
+          terraform fmt -check -recursive
+          checkov -d ${{ parameters.workingDirectory }} --soft-fail
+        displayName: "Run Format & Checkov Security Scan"

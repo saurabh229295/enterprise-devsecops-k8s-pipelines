@@ -1,0 +1,12 @@
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+!*.tfvars.example
+.env
+.env.*
+dist/
+build/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,42 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  environment: prod
+  workingDirectory: environments/prod
+
+stages:
+  - stage: ValidateAndScan
+    displayName: "Validate & Security Scan"
+    jobs:
+      - template: templates/terraform-validate-scan.yml
+        parameters:
+          workingDirectory: $(workingDirectory)
+
+  - stage: PlanAndApply
+    displayName: "Terraform Plan & Apply"
+    dependsOn: ValidateAndScan
+    jobs:
+      - template: templates/terraform-plan-apply.yml
+        parameters:
+          environment: $(environment)
+          workingDirectory: $(workingDirectory)
+
+  - stage: ContainerAndK8s
+    displayName: "Docker Build & Helm AKS Deploy"
+    dependsOn: PlanAndApply
+    jobs:
+      - template: templates/docker-helm-deploy.yml
+        parameters:
+          imageRepository: enterprise-service
+          namespace: prod-workloads

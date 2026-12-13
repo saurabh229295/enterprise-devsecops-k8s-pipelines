@@ -1,0 +1,7 @@
+.git
+.github
+*.md
+*.tfvars
+.env
+__pycache__
+*.log

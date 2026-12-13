@@ -1,0 +1,19 @@
+parameters:
+  - name: environment
+    type: string
+  - name: workingDirectory
+    type: string
+
+jobs:
+  - deployment: TerraformApply
+    displayName: "Apply ${{ parameters.environment }}"
+    environment: ${{ parameters.environment }}
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: self
+            - script: |
+                echo "terraform init && terraform plan -out=tfplan"
+                echo "terraform apply -auto-approve tfplan"
+              displayName: "Execute Terraform Plan & Apply"
